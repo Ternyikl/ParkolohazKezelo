@@ -1,6 +1,7 @@
 package com.example.parkolohazkezelo
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -35,6 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.parkolohazkezelo.ui.theme.ParkolohazKezeloTheme
+import java.time.LocalTime
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -99,24 +101,16 @@ fun parkolohazScreen(
         mutableStateOf(false)
     }
 
-    var errorMessage by remember {
-        mutableStateOf("")
-    }
-
     var arrival_time by remember {
-        mutableStateOf("")
+        mutableStateOf(0)
     }
 
     var departure_time by remember {
-        mutableStateOf("")
+        mutableStateOf(0)
     }
 
     var fee by remember {
-        mutableStateOf("")
-    }
-
-    var editingId by remember {
-        mutableStateOf<Int?>(null)
+        mutableStateOf(0)
     }
 
     var showNameDialog by remember {
@@ -161,7 +155,7 @@ fun parkolohazScreen(
                         dijInput = parkolasiDij
                         showNameDialog = true
                     }
-                ) { Text("Név módosítása") }
+                ) { Text("Parkolásidíj módosítása") }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Sötét mód")
@@ -183,24 +177,34 @@ fun parkolohazScreen(
             isError = plateError,
             supportingText = {
                 if (plateError) {
-                    Text(errorMessage)
+                    Text("A rendszám már szerepel a listában!")
                 }
             },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
 
         Button(
             enabled = plate.isNotBlank(),
 
             onClick = {
-                if(!db.findPlate(plate)){
+                if(db.findPlate(plate)){
                     plateError = true
                 }
+                else{
+                    arrival_time = (System.currentTimeMillis() / 60000).toInt()
+                    db.addCar(plate, arrival_time, departure_time, fee)
+                    Toast.makeText(
+                        context, "Az járművet felvetük a paroklóházba!",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
-        ) { }
+        ) {
+            Text("Jármű felvétele")
+        }
     }
 }
 

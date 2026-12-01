@@ -104,19 +104,11 @@ class ParkolohazDatabaseHelper(context: Context) :
         )
     }
 
-    fun findPlate(plate: String): Boolean{
-        val van = mutableStateOf(false)
+    fun findPlate(plate: String): Boolean {
         val cursor = readableDatabase.rawQuery(
-            "SELECT plate FROM cars WHERE cars.plate = plate", null
+            "SELECT 1 FROM cars WHERE plate = ? LIMIT 1",
+            arrayOf(plate)
         )
-        cursor.use {
-            if(it.getString(it.getColumnIndexOrThrow("plate")).isNotBlank()){
-                return true
-            }
-            else
-            {
-                return false
-            }
-        }
+        return cursor.use { it.moveToFirst() }
     }
 }
