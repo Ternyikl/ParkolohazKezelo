@@ -104,11 +104,23 @@ class ParkolohazDatabaseHelper(context: Context) :
         )
     }
 
-    fun findPlate(plate: String): Boolean {
+    fun findPlate(plate: String) = getLastCarByPlate(plate)?.departure_time == 0
+
+    fun getLastCarByPlate(plate: String): Car? {
         val cursor = readableDatabase.rawQuery(
-            "SELECT 1 FROM cars WHERE plate = ? LIMIT 1",
+            "SELECT id, plate, arrival_time, departure_time, fee FROM cars WHERE plate = ? ORDER BY id DESC LIMIT 1",
             arrayOf(plate)
         )
-        return cursor.use { it.moveToFirst() }
+        return cursor.use {
+            if (it.moveToFirst()) {
+                Car(
+                    id = it.getInt(0),
+                    plate = it.getString(1),
+                    arrival_time = it.getInt(2),
+                    departure_time = it.getInt(3),
+                    fee = it.getInt(4)
+                )
+            } else null
+        }
     }
 }
